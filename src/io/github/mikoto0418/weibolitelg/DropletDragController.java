@@ -359,7 +359,8 @@ final class DropletDragController {
         running |= mPress.isRunning() || mScaleX.isRunning() || mScaleY.isRunning()
                 || mValue.isRunning() || mVelocity.isRunning();
 
-        if (running || mReleasePending || mDragging) {
+        // A new MOVE schedules another frame. A stationary lightweight lens can sleep.
+        if (running || mReleasePending || (mDragging && !(droplet instanceof LightGlass))) {
             mFrameScheduled = true;
             Choreographer.getInstance().postFrameCallback(this::onFrame);
         }
@@ -435,7 +436,10 @@ final class DropletDragController {
 
         // The lens, its wash and the inner shadow all ride on press progress.
         float p = mPress.value();
-        if (droplet instanceof DropletPanel) {
+        if (droplet instanceof LightGlass) {
+            // Keep the cached lens display list intact as it travels.
+            droplet.setAlpha(0.72f + 0.28f * clamp(p, 0f, 1f));
+        } else if (droplet instanceof DropletPanel) {
             DropletPanel panel = (DropletPanel) droplet;
             panel.setProgress(p);
             // The droplet slides via translationX, which does not redraw it —

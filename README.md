@@ -5,10 +5,10 @@
 | 客户端 | 模块下载 · 测试版 | 框架作用域（仅选这一项） | 模块包名 |
 | --- | --- | --- | --- |
 | 淘宝 10.70.10 | [TaobaoLG.apk](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/download/shopping-v1.0.0/TaobaoLG-v1.0.0.apk) | `com.taobao.taobao` | `io.github.mikoto0418.taobaolg` |
-| 京东 16.2.50 | [JDLG v1.0.1](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/download/jd-v1.0.1/JDLG-v1.0.1.apk) | `com.jingdong.app.mall` | `io.github.mikoto0418.jdlg` |
+| 京东 16.2.50 | [JDLG v1.0.2](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/download/jd-v1.0.2/JDLG-v1.0.2.apk) | `com.jingdong.app.mall` | `io.github.mikoto0418.jdlg` |
 | 微博极速版 13.0.4 | [WeiboLiteLG 发布页](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/v1.0.0) | `com.sina.weibolite` | `io.github.mikoto0418.weibolitelg` |
 
-[京东 v1.0.1 更新及校验值](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/jd-v1.0.1) · [淘宝与京东 v1.0.0 发布说明及校验值](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/shopping-v1.0.0) · [反馈兼容性问题](https://github.com/mikoto0418/WeiboLite-LiquidGlass/issues)
+[京东 v1.0.2 更新及校验值](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/jd-v1.0.2) · [淘宝与京东 v1.0.0 发布说明及校验值](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/shopping-v1.0.0) · [反馈兼容性问题](https://github.com/mikoto0418/WeiboLite-LiquidGlass/issues)
 
 ## 淘宝与京东实测
 
@@ -22,6 +22,16 @@
   <img src="screenshots/tb-night.png" width="24%" alt="淘宝深色底栏">
   <img src="screenshots/tb-scroll.png" width="24%" alt="下滑后首页图标变为回顶按钮">
 </p>
+
+**京东 v1.0.2**　轻量模式 · 深色底栏 · 模块设置
+
+<p>
+  <img src="screenshots/jd-102-home.png" width="30%" alt="京东轻量玻璃默认样式">
+  <img src="screenshots/jd-102-night.png" width="30%" alt="京东轻量玻璃深色样式">
+  <img src="screenshots/jd-102-settings.png" width="30%" alt="京东模块离线预览与实时模糊开关">
+</p>
+
+新装和覆盖升级默认使用轻量模式。底栏用半透明渐变和高光描边，保留液滴放大、拖动和回弹，跳过页面背景采样、实时模糊和折射。Android 12 及以上可在模块里开启「实时背景模糊」恢复原效果，之前设置的模糊强度会保留。遇到切页卡顿时建议保持关闭。升级后请强行停止京东再打开。
 
 **京东 v1.0.1**　普通五栏 · 「消息」选中态（模块离线预览） · 深色 Joy 布局
 
@@ -65,7 +75,7 @@ v1.0.1 修复普通五栏缩窄后图标和角标偏右的问题。液滴按各�
 | 底部距离 | 24 dp | 0–48 dp |
 | 额外高度 | 12 dp | 0–24 dp |
 | 两侧边距 | 30 dp | 0–48 dp，按屏宽和标签数限制 |
-| 背景模糊 | 4 dp | 1–16 dp |
+| 背景模糊 | 京东关闭，其他 4 dp | 开启后 1–16 dp，京东关闭时配置值为 0 |
 | 主题 | 跟随系统 | 跟随系统、浅色、深色 |
 
 京东带 Joy 的布局会保留左侧独立入口和原生安全间距，实际边距可能大于设置值。设置通过只读 ContentProvider 提供给宿主，公开内容只有表中五个显示参数。模块未申请网络或存储权限。
@@ -80,6 +90,8 @@ v1.0.1 修复普通五栏缩窄后图标和角标偏右的问题。液滴按各�
 | --- | --- |
 | 淘宝 10.70.10（871） | 在 `TBMainActivity` 定位原生 `TabWidget`，确认首页五栏、登录提示条避让、列表滚动、点首页回顶和拖动放大。游客拖向视频会进入登录页，实测返回时可能重复弹出登录页，重开客户端可回首页。 |
 | 京东 16.2.50（103168） | 在 `MainFrameActivity` 识别普通五栏和带 Joy 的布局。两种首页均已实测。带 Joy 的布局已验证拖至「逛」打开视频、全屏时随宿主隐藏底栏、返回首页恢复。客户端可能弹出安全验证或登录页。 |
+
+京东 v1.0.2 在带 Joy 的游客首页上对比 v1.0.1。每轮重置 Android `dumpsys gfxinfo`，从首页图标向左右各短拖两次（每次 64 px、380 ms），共三轮。系统报告的卡顿帧分别为旧版 13/653、轻量模式 5/681。普通五栏执行同样测试，旧版 4/662，轻量模式 2/669。另在 Joy 布局测一次点击「逛」并返回，旧版 17/207、轻量模式 8/227。两次视频内容不同，模拟器调度、网络和缓存也会影响数据。测试未复现登录后连续切页的长时间黑屏。
 
 系统级 LSPosed、其他 Android 版本和厂商 ROM 尚待实机验证。京东 v1.0.1 另在 864 × 1920、350 dpi 下复测了普通五栏的 30 dp 和 43 dp 边距、深色 Joy 布局、拖至「逛」与返回。游客点击「消息」会进入登录页，登录后的消息列表、订单及支付流程未测试。离线预览使用示例图标。线上版本或布局变化可能导致模块跳过适配。反馈时请注明版本和布局，日志标签分别为 `TaobaoLG`、`JDLG`。
 

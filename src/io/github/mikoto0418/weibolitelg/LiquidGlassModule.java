@@ -54,7 +54,7 @@ public final class LiquidGlassModule extends XposedModule {
             if (cursor != null && cursor.moveToFirst()) {
                 for (int i = 0; i < values.length; i++) {
                     int value = cursor.getInt(cursor.getColumnIndexOrThrow(ConfigProvider.KEYS[i]));
-                    values[i] = Math.max(i == 3 ? 1 : 0, Math.min(ConfigProvider.MAX[i], value));
+                    values[i] = Math.max(i == 3 && !ConfigProvider.JD ? 1 : 0, Math.min(ConfigProvider.MAX[i], value));
                 }
             }
         } catch (RuntimeException e) {

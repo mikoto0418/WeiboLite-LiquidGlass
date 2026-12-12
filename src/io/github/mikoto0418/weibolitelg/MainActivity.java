@@ -103,7 +103,22 @@ public final class MainActivity extends Activity {
         box.topMargin = dp(14);
         body.addView(settings, box);
         String[] labels = {"底部距离", "额外高度", "两侧边距", "背景模糊"};
-        for (int i = 0; i < labels.length; i++) addSlider(settings, labels[i], i);
+        for (int i = 0; i < 3; i++) addSlider(settings, labels[i], i);
+        if (ConfigProvider.JD && android.os.Build.VERSION.SDK_INT >= 31) {
+            Switch live = new Switch(this);
+            live.setText("实时背景模糊");
+            live.setTextColor(ink);
+            live.setTextSize(15);
+            live.setChecked(values[3] > 0);
+            live.setOnCheckedChangeListener((button, enabled) -> {
+                ConfigProvider.preferences(this).edit().putBoolean(ConfigProvider.LIVE_BLUR, enabled).apply();
+                values = ConfigProvider.read(this);
+                render(preview.selected());
+            });
+            settings.addView(live, -1, dp(48));
+            settings.addView(text("关闭时使用轻量玻璃，保留拖动和回弹。开启后切页可能变慢。", 13, muted, false));
+        }
+        if (values[3] > 0) addSlider(settings, labels[3], 3);
         TextView help = text("在 LSPosed 中勾选" + Target.LABEL + "，首次启用后强行停止" + Target.LABEL
                 + "并重新打开。调整参数后切回首页即可。", 13, muted, false);
         help.setPadding(dp(6), dp(14), dp(6), dp(6));

@@ -194,6 +194,7 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
             addView(content, new LayoutParams(MATCH_PARENT, nativeHeight, Gravity.CENTER));
             frame.addView(this, index, new LayoutParams(MATCH_PARENT, nativeHeight, Gravity.BOTTOM));
             configure(values);
+            if (ConfigProvider.JD) Log.i(Target.TAG, style[3] == 0 ? "Lightweight glass" : "Live blur");
             if (row instanceof TabWidget) ((TabWidget) row).setStripEnabled(false);
             stripChrome();
             Log.i(Target.TAG, "Mounted " + row.getChildCount() + " tabs, nativeHeight=" + nativeHeight
@@ -269,11 +270,12 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
 
     private void ensureFrameHeight() {
         if (navBox != null) {
-            frame.setClipChildren(false);
-            navBox.setClipChildren(false);
+            if (frame.getClipChildren()) frame.setClipChildren(false);
+            if (navBox.getClipChildren()) navBox.setClipChildren(false);
             if (navBox.getParent() instanceof ViewGroup) {
                 int gap = ((ViewGroup) navBox.getParent()).getHeight() - navBox.getBottom();
-                navBox.setTranslationY(Math.min(0, gap - dp(style[0])));
+                int offset = Math.min(0, gap - dp(style[0]));
+                if (navBox.getTranslationY() != offset) navBox.setTranslationY(offset);
             }
             return;
         }
@@ -289,13 +291,19 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
         if (style == null || frame.getParent() == null || row.getParent() == null) return;
         ensureFrameHeight();
         stripChrome();
+        updatePage();
+    }
+
+    // Only a navigation layout can resize the cached artwork. A layout elsewhere
+    // on a product page must not traverse the button subtrees.
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
         if (!TAOBAO && navBox == null) {
             for (int i = 0; i < row.getChildCount(); i++) {
                 View tab = row.getChildAt(i);
                 if (tab.getWidth() > 0) syncArtwork(tab, tab.getWidth());
             }
         }
-        updatePage();
     }
 
     private void updatePage() {
@@ -315,7 +323,7 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
             }
             if (changed) pages.setLayoutParams(lp);
         }
-        liftPrompt(pages, TAOBAO ? 0 : 7);
+        if (TAOBAO || selection <= 0) liftPrompt(pages, TAOBAO ? 0 : 7);
     }
 
     // Taobao inserts its guest banner late. JD puts it inside a full-height home overlay.
@@ -355,7 +363,10 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
             removeView(glass);
             removeView(drop);
         }
-        if (Build.VERSION.SDK_INT >= 31) {
+        if (ConfigProvider.JD && style[3] == 0) {
+            glass = new LightGlass(getContext(), dark, false);
+            drop = new LightGlass(getContext(), dark, true);
+        } else if (Build.VERSION.SDK_INT >= 31) {
             glass = new LiquidGlassPanel(getContext(), pages, density, dark, style[3]);
             DropletPanel lens = new DropletPanel(getContext(), pages, row, density, dark, style[3]);
             lens.setPill(glass);
@@ -432,9 +443,16 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
         }
         int next = TabBarBridge.selectedIndex(row);
         if (resized || selection != next) {
+            // JD switches to white controls on the Joy layout's full-screen video tab.
+            boolean night = dark;
+            if (glass instanceof LightGlass) {
+                night |= navBox != null && row.getChildAt(next).getId() == 2;
+                ((LightGlass) glass).setNight(night);
+                ((LightGlass) drop).setNight(night);
+            }
             for (int i = 0; i < row.getChildCount(); i++) {
                 View tab = row.getChildAt(i);
-                if (dark && i != next) {
+                if (night && i != next) {
                     if (tab.getLayerType() == LAYER_TYPE_NONE) {
                         tab.setLayerType(LAYER_TYPE_HARDWARE, nightIcons);
                         tinted.put(tab, true);

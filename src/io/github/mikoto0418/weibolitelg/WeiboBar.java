@@ -220,7 +220,10 @@ final class WeiboBar extends FrameLayout implements ViewTreeObserver.OnPreDrawLi
     private void createLayers() {
         View base;
         View lens;
-        if (Build.VERSION.SDK_INT >= 31) {
+        if (ConfigProvider.JD && blur == 0) {
+            base = new LightGlass(getContext(), night, false);
+            lens = new LightGlass(getContext(), night, true);
+        } else if (Build.VERSION.SDK_INT >= 31) {
             base = new LiquidGlassPanel(getContext(), pager, density, night, blur);
             DropletPanel panel = new DropletPanel(getContext(), pager, row, density, night, blur);
             panel.setPill(base);

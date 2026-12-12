@@ -12,7 +12,10 @@ import android.net.Uri;
 public final class ConfigProvider extends ContentProvider {
     static final Uri URI = Uri.parse("content://" + Target.APP_ID + ".config/style");
     static final String[] KEYS = {"bottom", "height", "sides", "blur", "theme"};
-    static final int[] DEFAULTS = {24, 12, 30, 4, 0};
+    static final boolean JD = Target.HOST.equals("com.jingdong.app.mall");
+    static final String LIVE_BLUR = "liveBlur";
+    // A zero radius selects lightweight glass. Keep the saved blur radius for opt-in.
+    static final int[] DEFAULTS = {24, 12, 30, JD ? 0 : 4, 0};
     static final int[] MAX = {48, 24, 48, 16, 2};
 
     static SharedPreferences preferences(Context context) {
@@ -24,6 +27,10 @@ public final class ConfigProvider extends ContentProvider {
         SharedPreferences preferences = preferences(context);
         for (int i = 0; i < values.length; i++) {
             values[i] = preferences.getInt(KEYS[i], values[i]);
+        }
+        if (JD) {
+            values[3] = preferences.getBoolean(LIVE_BLUR, false)
+                    ? preferences.getInt(KEYS[3], 4) : 0;
         }
         return values;
     }
