@@ -235,8 +235,9 @@ final class DropletDragController {
                 mDragging = false;
                 release();
                 View tab = TabBarBridge.tabAt(tabRow, index);
-                if (ev.getActionMasked() == MotionEvent.ACTION_UP && tab != null && !tab.isSelected()) {
-                    tab.performClick();
+                if (ev.getActionMasked() == MotionEvent.ACTION_UP && tab != null
+                        && index != TabBarBridge.selectedIndex(tabRow)) {
+                    TabBarBridge.click(tab);
                     tabRow.post(() -> animateToIndex(TabBarBridge.selectedIndex(tabRow), false));
                 }
                 return true;

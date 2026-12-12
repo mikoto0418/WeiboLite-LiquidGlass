@@ -1,10 +1,38 @@
-# 微博极速版液态玻璃 · WeiboLiteLG
+# 液态玻璃底栏 · 微博极速版、淘宝、京东
 
-为 Android 微博极速版的首页、探索、消息和我的四个标签添加悬浮玻璃底栏。支持按住放大、横向拖动、松手吸附和切页回弹。原有图标、文字、点击事件和未读角标由微博绘制和处理。
+按住当前标签放大，横向拖动后松手切页。三个模块可独立安装，分别保存样式。客户端继续处理图标、文字、角标和点击事件。
 
-[下载 v1.0.0 测试版 APK](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/v1.0.0) · [反馈兼容性问题](https://github.com/mikoto0418/WeiboLite-LiquidGlass/issues)
+| 客户端 | 模块下载 · v1.0.0 测试版 | 框架作用域（仅选这一项） | 模块包名 |
+| --- | --- | --- | --- |
+| 淘宝 10.70.10 | [TaobaoLG.apk](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/download/shopping-v1.0.0/TaobaoLG-v1.0.0.apk) | `com.taobao.taobao` | `io.github.mikoto0418.taobaolg` |
+| 京东 16.2.50 | [JDLG.apk](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/download/shopping-v1.0.0/JDLG-v1.0.0.apk) | `com.jingdong.app.mall` | `io.github.mikoto0418.jdlg` |
+| 微博极速版 13.0.4 | [WeiboLiteLG 发布页](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/v1.0.0) | `com.sina.weibolite` | `io.github.mikoto0418.weibolitelg` |
 
-## 预览
+[淘宝与京东发布说明及校验值](https://github.com/mikoto0418/WeiboLite-LiquidGlass/releases/tag/shopping-v1.0.0) · [反馈兼容性问题](https://github.com/mikoto0418/WeiboLite-LiquidGlass/issues)
+
+## 淘宝与京东实测
+
+以下截图来自雷电 14 上运行的客户端游客页面。点击图片可查看 1080 × 2160 原图。商品、活动入口及标签会随客户端下发的配置变化。
+
+**淘宝**　首页 · 按住拖动 · 深色 · 滚动后的回顶入口
+
+<p>
+  <img src="screenshots/tb-home.png" width="24%" alt="淘宝首页悬浮底栏">
+  <img src="screenshots/tb-drag.png" width="24%" alt="从首页拖到视频时的放大透镜">
+  <img src="screenshots/tb-night.png" width="24%" alt="淘宝深色底栏">
+  <img src="screenshots/tb-scroll.png" width="24%" alt="下滑后首页图标变为回顶按钮">
+</p>
+
+**京东**　普通五栏 · 带 Joy 入口 · 深色 · 按住放大
+
+<p>
+  <img src="screenshots/jd-plain.png" width="24%" alt="京东普通五栏">
+  <img src="screenshots/jd-home.png" width="24%" alt="京东 Joy 独立入口与五个标签">
+  <img src="screenshots/jd-night.png" width="24%" alt="京东深色底栏">
+  <img src="screenshots/jd-press.png" width="24%" alt="按住京东首页图标">
+</p>
+
+## 微博极速版离线预览
 
 下图来自雷电 14 上的模块设置页，使用与宿主相同的玻璃和液滴渲染代码。山景、示例图标和角标由预览页绘制。微博实际页面会显示当前信息流背景，标签文字沿用宿主的显示状态。
 
@@ -18,21 +46,34 @@
 ## 安装
 
 1. 使用支持 libxposed API 102 的框架，例如 [Vector 2.2](https://github.com/JingMatrix/Vector/releases/tag/v2.2)。完整透镜效果需要 Android 13 或更高版本及硬件加速，Android 12 支持 GPU 模糊，旧系统使用半透明底色。
-2. 安装 WeiboLiteLG APK。打开模块即可离线试用底栏。要让微博生效，在框架中启用模块，作用域仅勾选微博极速版 `com.sina.weibolite`。
-3. 首次启用后强行停止微博极速版，再重新打开。回到主界面查看效果。首次使用协议页、登录页和详情页没有主底栏。
-4. 在设置页调整参数，切回微博主界面时读取新配置。若需恢复原生底栏，禁用模块后强行停止并重开微博极速版。
+2. 安装对应模块，打开一次设置页，可先离线试用。然后在框架里启用该模块，仅勾选表中对应的客户端。
+3. 强行停止对应客户端，再重新打开并进入主界面。协议、登录或详情页可能没有主底栏。
+4. 改动设置后切回客户端主界面。禁用模块并重开客户端即可恢复原生底栏。
 
 | 参数 | 默认值 | 范围 |
 | --- | ---: | --- |
 | 底部距离 | 24 dp | 0–48 dp |
 | 额外高度 | 12 dp | 0–24 dp |
-| 两侧边距 | 30 dp | 0–48 dp，宽屏时底栏最多 432 dp |
+| 两侧边距 | 30 dp | 0–48 dp，按屏宽和标签数限制 |
 | 背景模糊 | 4 dp | 1–16 dp |
 | 主题 | 跟随系统 | 跟随系统、浅色、深色 |
 
-模块包名为 `io.github.mikoto0418.weibolitelg`。设置通过只读 ContentProvider 提供给宿主，公开内容只有表中五个显示参数。模块未申请网络或存储权限。
+京东带 Joy 的布局会保留左侧独立入口和原生安全间距，实际边距可能大于设置值。设置通过只读 ContentProvider 提供给宿主，公开内容只有表中五个显示参数。模块未申请网络或存储权限。
 
 ## 适配和验证范围
+
+### 淘宝与京东
+
+测试环境为雷电 14、Android 14、1080 × 2160。先在原版客户端确认首页结构，再用 LSPatch 1.2 内置 Vector 运行时加载发布模块，在本地测试副本上验证。两款模块均已检查深浅色切换、底部距离跨进程更新、恢复默认、APK 对齐、v2/v3 签名及单应用作用域。发布包只包含模块。
+
+| 版本 | 适配与实测 |
+| --- | --- |
+| 淘宝 10.70.10（871） | 在 `TBMainActivity` 定位原生 `TabWidget`，确认首页五栏、登录提示条避让、列表滚动、点首页回顶和拖动放大。游客拖向视频会进入登录页，实测返回时可能重复弹出登录页，重开客户端可回首页。 |
+| 京东 16.2.50（103168） | 在 `MainFrameActivity` 识别普通五栏和带 Joy 的布局。两种首页均已实测。带 Joy 的布局已验证拖至「逛」打开视频、全屏时随宿主隐藏底栏、返回首页恢复。客户端可能弹出安全验证或登录页。 |
+
+系统级 LSPosed、其他 Android 版本和厂商 ROM 尚待实机验证。登录后页面、订单及支付流程未测试。离线预览使用示例图标。线上版本或布局变化可能导致模块跳过适配。反馈时请注明版本和布局，日志标签分别为 `TaobaoLG`、`JDLG`。
+
+### 微博极速版
 
 目标为微博极速版 13.0.4（6710）。通过该版本的布局和调用关系确认 `MainFragmentActivity`、`tab_container` 和 `tab_bottom_widget`。安装时检查四个图标及配套标签，布局不匹配或第五个入口可见时跳过。玻璃层只采样页面容器。拖动松手后调用原生图标的点击方法，选中状态取自原生视图。
 
@@ -50,11 +91,14 @@
 使用 JDK 21、Python 3.10+、Android SDK Platform 35 和 Build Tools 35.0.0，配置 `ANDROID_HOME` 并将 JDK 放入 PATH。项目沿用上游的 Android SDK 命令行构建方式。
 
 ```sh
-python build.py
+python build.py taobao
+python build.py jd
+python build.py weibo
+python build.py all
 ```
 
-脚本从 Maven Central 获取 libxposed API 102.0.0 并校验 SHA-256，仅用于编译。首次构建在用户目录的 `.android/weibolitelg/` 生成本地签名材料。请在仓库外妥善保管，后续覆盖安装需要同一签名。输出为 `dist/WeiboLiteLG-v1.0.0.apk`。
+任选一条命令。不传参数时默认构建微博极速版，`all` 会依次构建三个模块。脚本从 Maven Central 获取 libxposed API 102.0.0 并校验 SHA-256，仅用于编译。首次构建在用户目录的 `.android/<模块名小写>/` 生成本地签名材料。请在仓库外妥善保管，后续覆盖安装需要同一签名。输出为 `dist/<模块名>-v1.0.0.apk`。
 
 ## 来源与许可
 
-基于 [lengroo/pdd-LiquidGlass v1.0.24](https://github.com/lengroo/pdd-LiquidGlass/tree/5aa6e7c798365da1bcd123d55eb4267de6647ec3) 二次开发，复用 [liuran001/WeChat-LiquidGlass](https://github.com/liuran001/WeChat-LiquidGlass) 的渲染和动画实现。重新实现微博宿主适配、扁平标签合成、设置和预览页。项目采用 [MIT](LICENSE)，保留上游版权声明。透镜着色器包含来自 [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) 的 [Apache-2.0](Apache-2.0.txt) 授权部分。详见 [NOTICE](NOTICE)。
+基于 [lengroo/pdd-LiquidGlass v1.0.24](https://github.com/lengroo/pdd-LiquidGlass/tree/5aa6e7c798365da1bcd123d55eb4267de6647ec3) 二次开发，复用 [liuran001/WeChat-LiquidGlass](https://github.com/liuran001/WeChat-LiquidGlass) 的渲染和动画实现。分别实现三个客户端的宿主适配、扁平标签合成、设置和预览页。项目采用 [MIT](LICENSE)，保留上游版权声明。透镜着色器包含来自 [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) 的 [Apache-2.0](Apache-2.0.txt) 授权部分。详见 [NOTICE](NOTICE)。

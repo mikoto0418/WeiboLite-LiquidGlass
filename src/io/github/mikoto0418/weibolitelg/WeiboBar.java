@@ -284,7 +284,8 @@ final class WeiboBar extends FrameLayout implements ViewTreeObserver.OnPreDrawLi
                 int color = night ? 0xfff6f7fa : 0xff242630;
                 if (i == selected) {
                     icons[i].clearColorFilter();
-                    color = night ? 0xffffa958 : 0xffe85b16;
+                    color = Target.HOST.equals("com.jingdong.app.mall") ? 0xffee2541
+                            : (night ? 0xffffa958 : 0xffe85b16);
                 } else {
                     icons[i].setColorFilter(color);
                 }

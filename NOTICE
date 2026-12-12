@@ -1,12 +1,12 @@
-WeiboLite Liquid Glass
+WeiboLiteLG, TaobaoLG and JDLG
 Based on lengroo/pdd-LiquidGlass v1.0.24, commit 5aa6e7c798365da1bcd123d55eb4267de6647ec3
 https://github.com/lengroo/pdd-LiquidGlass
 Upstream rendering engine by liuran001, https://github.com/liuran001/WeChat-LiquidGlass
 Copyright (c) 2026 liuran001. MIT license in LICENSE.
-Changes by mikoto0418: Weibo Lite host, controls, integration, tab compositing, gesture handling,
+Changes by mikoto0418: Weibo Lite, Taobao and JD host adapters, controls, integration, tab compositing, gesture handling,
 blur and theme options, preview and build tooling.
 Rounded-rectangle SDF/lens shaders adapted through the upstream renderer from Kyant0
 Copyright 2025 Kyant
 (https://github.com/Kyant0/AndroidLiquidGlass), Apache License 2.0, see Apache-2.0.txt.
 The upstream animation implementation references KernelSU FloatingBottomBar.
-libxposed API is used at compile time only. No Weibo APK, resources or account data are bundled.
+libxposed API is used at compile time only. No host APK, resources or account data are bundled.

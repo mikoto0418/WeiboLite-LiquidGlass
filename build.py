@@ -1,5 +1,8 @@
 """Build with JDK 17+, Android SDK 35 and Python 3.10+. No Gradle or IDE needed."""
+import argparse
 import hashlib
+import json
+import xml.etree.ElementTree as ET
 import os
 import secrets
 import subprocess
@@ -19,7 +22,37 @@ API = CACHE / "api.aar"
 API_HASH = "423484a6e1807e7a423c4b88fcd8176d104318259d91791877fed88fe91479d0"
 DIST = ROOT / "dist"
 DIST.mkdir(exist_ok=True)
-APK = DIST / "WeiboLiteLG-v1.0.0.apk"
+TARGETS = {
+    "weibo": ("WeiboLiteLG", "微博极速版", "com.sina.weibolite", "com.weico.international.activity.MainFragmentActivity"),
+    "taobao": ("TaobaoLG", "淘宝", "com.taobao.taobao", "com.taobao.tao.TBMainActivity"),
+    "jd": ("JDLG", "京东", "com.jingdong.app.mall", "com.jingdong.app.mall.MainFrameActivity"),
+}
+JAVA_PACKAGE = "io.github.mikoto0418.weibolitelg"
+ANDROID_NS = "http://schemas.android.com/apk/res/android"
+
+
+def configure(out, target):
+    name, label, package, activity = TARGETS[target]
+    app_id = "io.github.mikoto0418." + name.lower()
+    constants = dict(TAG=name, LABEL=label, HOST=package, MAIN=activity, APP_ID=app_id)
+    fields = [f"    static final String {k} = {json.dumps(v)};" for k, v in constants.items()]
+    (out / "Target.java").write_text(
+        f"package {JAVA_PACKAGE};\nfinal class Target {{\n" + "\n".join(fields) + "\n}\n",
+        encoding="utf-8")
+    ET.register_namespace("android", ANDROID_NS)
+    tree = ET.parse("AndroidManifest.xml")
+    root = tree.getroot()
+    attr = "{" + ANDROID_NS + "}"
+    root.set("package", app_id)
+    app = root.find("application")
+    app.set(attr + "label", label + "液态玻璃")
+    app.find("activity").set(attr + "name", JAVA_PACKAGE + ".MainActivity")
+    provider = app.find("provider")
+    provider.set(attr + "name", JAVA_PACKAGE + ".ConfigProvider")
+    provider.set(attr + "authorities", app_id + ".config")
+    ET.SubElement(root.find("queries"), "package", {attr + "name": package})
+    tree.write(out / "AndroidManifest.xml", encoding="utf-8")
+    return DIST / f"{name}-v{root.get(attr + 'versionName')}.apk"
 
 
 def run(*args, env=None):
@@ -30,9 +63,10 @@ def tool(name):
     return BT / (name + (".exe" if os.name == "nt" else ""))
 
 
-def sign(out):
+def sign(out, target, apk_path):
     # Keep each developer's update key outside the Git checkout.
-    keys = Path.home() / ".android" / "weibolitelg"
+    name = TARGETS[target][0]
+    keys = Path.home() / ".android" / name.lower()
     keys.mkdir(parents=True, exist_ok=True, mode=0o700)
     key = keys / "release.p12"
     password = keys / "password"
@@ -43,17 +77,18 @@ def sign(out):
     env = dict(os.environ, WB_SIGN_PASS=password.read_text().strip())
     if not key.exists():
         run("keytool", "-genkeypair", "-storetype", "PKCS12", "-keystore", key,
-            "-alias", "weibolitelg", "-keyalg", "RSA", "-keysize", "3072",
+            "-alias", name.lower(), "-keyalg", "RSA", "-keysize", "3072",
             "-storepass:env", "WB_SIGN_PASS", "-validity", "10000",
-            "-dname", "CN=WeiboLiteLG", env=env)
+            "-dname", "CN=" + name, env=env)
     signer = ["java", "-jar", BT / "lib/apksigner.jar"]
     run(*signer, "sign", "--ks", key, "--ks-pass", "env:WB_SIGN_PASS",
         "--v4-signing-enabled", "false", "--out", out / "signed.apk", out / "aligned.apk", env=env)
     run(*signer, "verify", "--verbose", out / "signed.apk")
-    os.replace(out / "signed.apk", APK)
+    os.replace(out / "signed.apk", apk_path)
 
 
-def build(out):
+def build(out, target):
+    apk_path = configure(out, target)
     if not API.exists():
         urllib.request.urlretrieve(
             "https://repo.maven.apache.org/maven2/io/github/libxposed/api/102.0.0/api-102.0.0.aar",
@@ -65,9 +100,10 @@ def build(out):
         aar.extract("classes.jar", out)
     api = out / "classes.jar"
     run(tool("aapt2"), "compile", "--dir", "res", "-o", out / "res.zip")
-    run(tool("aapt2"), "link", "-I", ANDROID, "--manifest", "AndroidManifest.xml",
+    run(tool("aapt2"), "link", "-I", ANDROID, "--manifest", out / "AndroidManifest.xml",
+        "--custom-package", JAVA_PACKAGE,
         "-o", out / "base.apk", "--java", out / "generated", out / "res.zip")
-    sources = sorted(Path("src").rglob("*.java")) + list((out / "generated").rglob("*.java"))
+    sources = [out / "Target.java"] + sorted(Path("src").rglob("*.java")) + list((out / "generated").rglob("*.java"))
     run("javac", "-encoding", "UTF-8", "--release", "11", "-classpath",
         os.pathsep.join(map(str, [ANDROID, api])), "-d", out / "classes", *sources)
     run("jar", "cf", out / "app.jar", "-C", out / "classes", ".")
@@ -76,14 +112,21 @@ def build(out):
     with zipfile.ZipFile(out / "base.apk", "a", compression=zipfile.ZIP_DEFLATED) as apk:
         apk.write(out / "classes.dex", "classes.dex")
         for path in sorted(Path("META-INF/xposed").iterdir()):
-            apk.write(path, path.as_posix())
+            if path.name in ("scope.list", "module.scope"):
+                apk.writestr(path.as_posix(), TARGETS[target][2] + "\n")
+            else:
+                apk.write(path, path.as_posix())
         for name in ("LICENSE", "NOTICE", "Apache-2.0.txt"):
             apk.write(name, "assets/" + name)
     run(tool("zipalign"), "-f", "4", out / "base.apk", out / "aligned.apk")
-    sign(out)
-    print(APK, hashlib.sha256(APK.read_bytes()).hexdigest())
+    sign(out, target, apk_path)
+    print(apk_path, hashlib.sha256(apk_path.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(dir=CACHE) as folder:
-        build(Path(folder))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("target", choices=[*TARGETS, "all"], nargs="?", default="weibo")
+    requested = parser.parse_args().target
+    for target in TARGETS if requested == "all" else [requested]:
+        with tempfile.TemporaryDirectory(dir=CACHE) as folder:
+            build(Path(folder), target)

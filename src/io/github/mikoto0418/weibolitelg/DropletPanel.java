@@ -190,7 +190,7 @@ final class DropletPanel extends View {
                         blur, blur, saturate, Shader.TileMode.CLAMP);
             } catch (Throwable t) {
                 mLens = null;
-                android.util.Log.e("WeiboLiteLG", "droplet shader rejected", t);
+                android.util.Log.e(Target.TAG, "droplet shader rejected", t);
             }
         }
         setTheme(night);
@@ -207,7 +207,7 @@ final class DropletPanel extends View {
         mNight = night;
         // Same 40% surface-container wash used by LiquidGlassPanel. The old
         // 90% fill hid nearly all of the blur as soon as the droplet appeared.
-        mPillSurface.setColor(night ? 0x662C2C2E : 0x66F2F2F7);
+        mPillSurface.setColor(LiquidGlassPanel.surfaceColor(night));
         mWash.setColor(night ? 0x1AFFFFFF : 0x1A000000);
         invalidate();
     }
@@ -254,7 +254,7 @@ final class DropletPanel extends View {
                 drewLens = drawLens(canvas, w, h, radius, p);
             } catch (Throwable t) {
                 mLens = null;
-                android.util.Log.e("WeiboLiteLG", "droplet lens failed", t);
+                android.util.Log.e(Target.TAG, "droplet lens failed", t);
             }
         }
 

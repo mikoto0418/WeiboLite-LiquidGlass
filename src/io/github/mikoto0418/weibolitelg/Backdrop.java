@@ -65,7 +65,7 @@ final class Backdrop {
             } catch (Throwable t) {
                 // Not retried: a reflective call that fails once will again.
                 sDrawChild = null;
-                android.util.Log.e("WeiboLiteLG", "recorded page capture failed, redrawing pages", t);
+                android.util.Log.e(Target.TAG, "recorded page capture failed, redrawing pages", t);
             }
         }
         if (!recorded) {
@@ -186,7 +186,7 @@ final class Backdrop {
                 m.setAccessible(true);
                 sDrawChild = m;
             } catch (Throwable t) {
-                android.util.Log.e("WeiboLiteLG",
+                android.util.Log.e(Target.TAG,
                         "ViewGroup.drawChild out of reach, pages are redrawn", t);
             }
         }

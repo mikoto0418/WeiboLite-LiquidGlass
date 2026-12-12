@@ -10,7 +10,7 @@ import android.net.Uri;
 
 /** Only the public appearance parameters are readable from another process. */
 public final class ConfigProvider extends ContentProvider {
-    static final Uri URI = Uri.parse("content://io.github.mikoto0418.weibolitelg.config/style");
+    static final Uri URI = Uri.parse("content://" + Target.APP_ID + ".config/style");
     static final String[] KEYS = {"bottom", "height", "sides", "blur", "theme"};
     static final int[] DEFAULTS = {24, 12, 30, 4, 0};
     static final int[] MAX = {48, 24, 48, 16, 2};
@@ -38,7 +38,7 @@ public final class ConfigProvider extends ContentProvider {
         return result;
     }
 
-    @Override public String getType(Uri uri) { return "vnd.android.cursor.item/vnd.weibolitelg.style"; }
+    @Override public String getType(Uri uri) { return "vnd.android.cursor.item/vnd." + Target.APP_ID + ".style"; }
     @Override public Uri insert(Uri uri, ContentValues values) { throw new UnsupportedOperationException(); }
     @Override public int delete(Uri uri, String where, String[] args) { throw new UnsupportedOperationException(); }
     @Override public int update(Uri uri, ContentValues v, String where, String[] args) {

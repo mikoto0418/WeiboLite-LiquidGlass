@@ -8,17 +8,19 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
 
-/** A local, interactive sample. No Weibo resources or networking required. */
+/** A local, interactive sample. No host resources or networking required. */
 final class Preview extends RelativeLayout {
-    private final ImageView[] icons = new ImageView[4];
-    private final TextView[] labels = new TextView[4];
+    private static final boolean JD = Target.HOST.equals("com.jingdong.app.mall");
+    private static final boolean WEIBO = Target.HOST.equals("com.sina.weibolite");
+    private final ImageView[] icons = new ImageView[WEIBO ? 4 : 5];
+    private final TextView[] labels = new TextView[icons.length];
     private final Landscape scene;
     final WeiboBar bar;
 
     Preview(Context context, int[] style, int selection) {
         super(context);
         boolean dark = WeiboBar.dark(this, style[4]);
-        int accent = dark ? 0xffffae61 : 0xffdc5011;
+        int accent = JD ? 0xffee2541 : (dark ? 0xffffae61 : 0xffdc5011);
         FrameLayout pages = new FrameLayout(context);
         scene = new Landscape(context, dark);
         pages.addView(scene);
@@ -26,8 +28,8 @@ final class Preview extends RelativeLayout {
         TextView badge = new TextView(context);
         FrameLayout row = new FrameLayout(context) {
             @Override protected void onMeasure(int widthSpec, int heightSpec) {
-                int column = MeasureSpec.getSize(widthSpec) / 4;
-                for (int i = 0; i < 4; i++) {
+                int column = MeasureSpec.getSize(widthSpec) / icons.length;
+                for (int i = 0; i < icons.length; i++) {
                     icons[i].getLayoutParams().width = column;
                     labels[i].getLayoutParams().width = column;
                 }
@@ -35,8 +37,8 @@ final class Preview extends RelativeLayout {
             }
 
             @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-                int width = getWidth() / 4;
-                for (int i = 0; i < 4; i++) {
+                int width = getWidth() / icons.length;
+                for (int i = 0; i < icons.length; i++) {
                     int x = i * width;
                     icons[i].layout(x, 0, x + width, getHeight());
                     labels[i].layout(x, getHeight() - dp(17), x + width, getHeight());
@@ -46,8 +48,12 @@ final class Preview extends RelativeLayout {
             }
         };
         row.setId(View.generateViewId());
-        String[] names = {"首页", "探索", "消息", "我的"};
-        int[] symbols = {R.drawable.home, R.drawable.explore, R.drawable.messages, R.drawable.profile};
+        String[] names = WEIBO ? new String[]{"首页", "探索", "消息", "我的"}
+                : new String[]{"首页", JD ? "补贴" : "视频", "消息", "购物车", JD ? "我的" : "我的淘宝"};
+        int[] symbols = WEIBO
+                ? new int[]{R.drawable.home, R.drawable.explore, R.drawable.messages, R.drawable.profile}
+                : new int[]{R.drawable.home, JD ? R.drawable.explore : R.drawable.video,
+                        R.drawable.messages, R.drawable.cart, R.drawable.profile};
         for (int i = 0; i < icons.length; i++) {
             int index = i;
             ImageView icon = icons[i] = new ImageView(context);

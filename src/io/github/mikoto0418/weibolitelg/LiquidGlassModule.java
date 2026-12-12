@@ -12,12 +12,10 @@ import java.util.concurrent.Executors;
 import io.github.libxposed.api.XposedModule;
 
 public final class LiquidGlassModule extends XposedModule {
-    private static final String PACKAGE = "com.sina.weibolite";
-    private static final String MAIN = "com.weico.international.activity.MainFragmentActivity";
     private final ExecutorService configReader = Executors.newSingleThreadExecutor();
 
     @Override public void onModuleLoaded(ModuleLoadedParam param) {
-        if (!PACKAGE.equals(param.getProcessName())) {
+        if (!Target.HOST.equals(param.getProcessName())) {
             detach();
             return;
         }
@@ -27,22 +25,26 @@ public final class LiquidGlassModule extends XposedModule {
                     .intercept(chain -> {
                         Object result = chain.proceed();
                         Activity activity = (Activity) chain.getArg(0);
-                        if (MAIN.equals(activity.getClass().getName()) && PACKAGE.equals(activity.getPackageName())) {
+                        if (Target.MAIN.equals(activity.getClass().getName()) && Target.HOST.equals(activity.getPackageName())) {
                             View decor = activity.getWindow().getDecorView();
                             configReader.execute(() -> {
                                 int[] style = readStyle(activity);
                                 decor.post(() -> {
                                     if (!activity.isDestroyed() && !activity.isFinishing()) {
-                                        WeiboBar.install(decor, style);
+                                        if (Target.HOST.equals("com.sina.weibolite")) {
+                                            WeiboBar.install(decor, style);
+                                        } else {
+                                            ShoppingBar.watch(decor, style);
+                                        }
                                     }
                                 });
                             });
                         }
                         return result;
                     });
-            log(Log.INFO, "WeiboLiteLG", "Watching MainFragmentActivity");
+            log(Log.INFO, Target.TAG, "Watching " + Target.MAIN);
         } catch (ReflectiveOperationException e) {
-            log(Log.ERROR, "WeiboLiteLG", "Cannot watch activity resume", e);
+            log(Log.ERROR, Target.TAG, "Cannot watch activity resume", e);
         }
     }
 
@@ -56,7 +58,7 @@ public final class LiquidGlassModule extends XposedModule {
                 }
             }
         } catch (RuntimeException e) {
-            log(Log.WARN, "WeiboLiteLG", "Using default appearance", e);
+            log(Log.WARN, Target.TAG, "Using default appearance", e);
         }
         return values;
     }

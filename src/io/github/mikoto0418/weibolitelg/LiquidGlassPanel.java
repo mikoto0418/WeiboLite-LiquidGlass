@@ -192,6 +192,12 @@ final class LiquidGlassPanel extends View {
     }
 
     private boolean mNight;
+    // Dense product grids need more contrast than the Weibo feed, including inside the lens.
+    static int surfaceColor(boolean night) {
+        if (Target.HOST.equals("com.sina.weibolite")) return night ? 0x662C2C2E : 0x66F2F2F7;
+        return night ? 0xB21C1C22 : 0x96FAFAFD;
+    }
+
     private final Paint mSurfacePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path mClip = new Path();
@@ -233,7 +239,7 @@ final class LiquidGlassPanel extends View {
             } catch (Throwable t) {
                 // Still frosted, just without the bent rim.
                 mLens = null;
-                android.util.Log.e("WeiboLiteLG", "lens shader rejected", t);
+                android.util.Log.e(Target.TAG, "lens shader rejected", t);
             }
         }
         setTheme(night);
@@ -243,7 +249,7 @@ final class LiquidGlassPanel extends View {
     /** KernelSU: containerColor = surfaceContainer.copy(0.4f). */
     void setTheme(boolean night) {
         mNight = night;
-        mSurfacePaint.setColor(night ? 0x662C2C2E : 0x66F2F2F7);
+        mSurfacePaint.setColor(surfaceColor(night));
         // iosIndicatorSpecular: BloomStroke(white @ 0.12), width 1.dp, alpha 0.75.
         mHighlightPaint.setStyle(Paint.Style.STROKE);
         mHighlightPaint.setStrokeWidth(mDensity);
@@ -374,7 +380,7 @@ final class LiquidGlassPanel extends View {
                 drawGlass(canvas, w, h, radius, node, self, captureScale);
             } catch (Throwable t) {
                 mSupported = false;
-                android.util.Log.e("WeiboLiteLG", "glass draw failed, flat fallback", t);
+                android.util.Log.e(Target.TAG, "glass draw failed, flat fallback", t);
             }
         }
 

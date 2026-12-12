@@ -18,6 +18,11 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        try {
+            grantUriPermission(Target.HOST, ConfigProvider.URI, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException ignored) {
+            // The host can be absent while the user explores the standalone preview.
+        }
         values = ConfigProvider.read(this);
         render(state == null ? 0 : state.getInt("selection"));
     }
@@ -65,7 +70,7 @@ public final class MainActivity extends Activity {
         });
         heading.addView(reset, dp(80), dp(48));
         body.addView(heading);
-        body.addView(text("微博极速版  ·  底栏预览", 14, muted, false));
+        body.addView(text(Target.LABEL + "  ·  底栏预览", 14, muted, false));
         preview = new Preview(this, values, index);
         preview.setBackground(shape(card, 24));
         preview.setClipToOutline(true);
@@ -99,7 +104,8 @@ public final class MainActivity extends Activity {
         body.addView(settings, box);
         String[] labels = {"底部距离", "额外高度", "两侧边距", "背景模糊"};
         for (int i = 0; i < labels.length; i++) addSlider(settings, labels[i], i);
-        TextView help = text("在 LSPosed 中勾选微博极速版，首次启用后强行停止微博极速版并重新打开。调整参数后切回首页即可。", 13, muted, false);
+        TextView help = text("在 LSPosed 中勾选" + Target.LABEL + "，首次启用后强行停止" + Target.LABEL
+                + "并重新打开。调整参数后切回首页即可。", 13, muted, false);
         help.setPadding(dp(6), dp(14), dp(6), dp(6));
         help.setLineSpacing(dp(3), 1);
         body.addView(help);
