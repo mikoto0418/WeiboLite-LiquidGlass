@@ -44,6 +44,9 @@ def configure(out, target):
     root = tree.getroot()
     attr = "{" + ANDROID_NS + "}"
     root.set("package", app_id)
+    if target == "jd":
+        root.set(attr + "versionCode", "2")
+        root.set(attr + "versionName", "1.0.1")
     app = root.find("application")
     app.set(attr + "label", label + "液态玻璃")
     app.find("activity").set(attr + "name", JAVA_PACKAGE + ".MainActivity")

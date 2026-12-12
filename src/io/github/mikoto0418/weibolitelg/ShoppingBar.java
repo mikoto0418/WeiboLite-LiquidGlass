@@ -44,6 +44,7 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
     private View glass, drop;
     private DropletDragController drag;
     private final WeakHashMap<View, Boolean> tinted = new WeakHashMap<>();
+    private final WeakHashMap<View, Integer> artworkWidths = new WeakHashMap<>();
     private final Paint nightIcons = new Paint();
     private int selection = -1;
     private int slotWidth;
@@ -288,6 +289,12 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
         if (style == null || frame.getParent() == null || row.getParent() == null) return;
         ensureFrameHeight();
         stripChrome();
+        if (!TAOBAO && navBox == null) {
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View tab = row.getChildAt(i);
+                if (tab.getWidth() > 0) syncArtwork(tab, tab.getWidth());
+            }
+        }
         updatePage();
     }
 
@@ -374,6 +381,27 @@ final class ShoppingBar extends FrameLayout implements ViewTreeObserver.OnPreDra
         getViewTreeObserver().removeOnPreDrawListener(this);
         getViewTreeObserver().removeOnGlobalLayoutListener(layoutListener);
         super.onDetachedFromWindow();
+    }
+
+    // Classic JD caches the screen-wide slot in each drawable. Mirror the native
+    // Joy layout's width update, without changing JD's process-wide defaults.
+    private void syncArtwork(View view, int width) {
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) syncArtwork(group.getChildAt(i), width);
+            return;
+        }
+        String type = view.getClass().getSimpleName();
+        if (!type.equals("NavigationIconView") && !type.equals("RedPointView")) return;
+        Integer previous = artworkWidths.get(view);
+        if (previous != null && previous == width) return;
+        artworkWidths.put(view, width);
+        try {
+            view.getClass().getMethod("setRadioWidth", int.class).invoke(view, width);
+            view.invalidate();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.w(Target.TAG, "Cannot update " + type + " width", e);
+        }
     }
 
     @Override public boolean onPreDraw() {

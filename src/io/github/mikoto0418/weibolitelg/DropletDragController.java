@@ -409,7 +409,20 @@ final class DropletDragController {
         ViewGroup.LayoutParams lp = droplet.getLayoutParams();
         float dropletW = lp != null && lp.width > 0 ? lp.width : droplet.getWidth();
         float originX = originInHost(tabRow, first, dropletW);
-        droplet.setTranslationX(originX + mValue.value() * tabWidth);
+        float position = mValue.value();
+        if (Target.HOST.equals("com.jingdong.app.mall") && tabCount(tabRow) > 1) {
+            // Weighted columns round independently. Follow their measured centres,
+            // including fractional spring positions between neighbouring tabs.
+            int left = Math.max(0, Math.min((int) position, tabCount(tabRow) - 2));
+            View a = TabBarBridge.tabAt(tabRow, left);
+            View b = TabBarBridge.tabAt(tabRow, left + 1);
+            float start = a.getX() + a.getWidth() * 0.5f;
+            float end = b.getX() + b.getWidth() * 0.5f;
+            float centre = start + (end - start) * (position - left);
+            droplet.setTranslationX(originX + centre - first.getLeft() - first.getWidth() * 0.5f);
+        } else {
+            droplet.setTranslationX(originX + position * tabWidth);
+        }
 
         // KernelSU:
         //   scaleX /= 1f - (velocity * 0.75f).coerceIn(-0.2f, 0.2f)
